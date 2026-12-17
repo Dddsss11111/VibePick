@@ -23,6 +23,9 @@
                                     <segment title="Movies"/>
                                     <segment title="Manga"/>
                                 </segments>
+                                <connections>
+                                    <action selector="categoryChanged:" destination="BYZ-38-t0r" eventType="valueChanged" id="UdF-UX-gMb"/>
+                                </connections>
                             </segmentedControl>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="MK8-Mt-pmA">
                                 <rect key="frame" x="16" y="273" width="361" height="19.333333333333314"/>
@@ -48,6 +51,7 @@
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="uc1-rI-rYB">
                                                             <rect key="frame" x="0.0" y="0.6666666666666643" width="64" height="90"/>
                                                             <constraints>
+                                                                <constraint firstAttribute="height" priority="999" constant="90" id="dBd-Rx-lkg"/>
                                                                 <constraint firstAttribute="width" constant="64" id="gON-HC-e7F"/>
                                                             </constraints>
                                                         </imageView>
@@ -99,6 +103,13 @@
                                                 <constraint firstItem="ekj-UL-cV7" firstAttribute="top" secondItem="ylw-DH-TSv" secondAttribute="top" constant="10" id="Nfk-ke-ZGk"/>
                                             </constraints>
                                         </tableViewCellContentView>
+                                        <connections>
+                                            <outlet property="matchLabel" destination="aXC-2G-a1m" id="ff3-WY-fUY"/>
+                                            <outlet property="posterImageView" destination="uc1-rI-rYB" id="ECA-0P-c65"/>
+                                            <outlet property="scoreLabel" destination="zKC-GB-9V9" id="CWZ-5w-yvV"/>
+                                            <outlet property="subtitleLabel" destination="H5p-KU-dxa" id="j7w-s8-bCv"/>
+                                            <outlet property="titleLabel" destination="Vgi-Vb-5Yr" id="s0p-DL-fVh"/>
+                                        </connections>
                                     </tableViewCell>
                                 </prototypes>
                             </tableView>
@@ -144,6 +155,9 @@
                                         <buttonConfiguration key="configuration" style="filled" title="Retry">
                                             <color key="baseBackgroundColor" systemColor="systemIndigoColor"/>
                                         </buttonConfiguration>
+                                        <connections>
+                                            <action selector="retryTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="H2R-U6-qqp"/>
+                                        </connections>
                                     </button>
                                 </subviews>
                             </stackView>
@@ -170,20 +184,28 @@
                     </view>
                     <toolbarItems/>
                     <navigationItem key="navigationItem" title="What to Watch?" id="0AU-Uc-rCP">
-                        <rightBarButtonItems>
-                            <barButtonItem title="Item" image="dice" catalog="system" id="a9U-jT-IdT">
-                                <color key="tintColor" systemColor="systemIndigoColor"/>
-                            </barButtonItem>
-                            <barButtonItem title="Item" image="slider.horizontal.3" catalog="system" id="yIK-Tr-Q7N">
-                                <color key="tintColor" systemColor="systemIndigoColor"/>
-                                <connections>
-                                    <segue destination="4F9-Wf-CTZ" kind="presentation" identifier="showVibePicker" id="TR2-mg-qMG"/>
-                                </connections>
-                            </barButtonItem>
-                        </rightBarButtonItems>
+                        <barButtonItem key="leftBarButtonItem" title="Item" image="dice" catalog="system" id="a9U-jT-IdT">
+                            <color key="tintColor" systemColor="systemIndigoColor"/>
+                            <connections>
+                                <action selector="randomTapped:" destination="BYZ-38-t0r" id="aa3-DZ-TJz"/>
+                            </connections>
+                        </barButtonItem>
+                        <barButtonItem key="rightBarButtonItem" title="Item" image="slider.horizontal.3" catalog="system" id="yIK-Tr-Q7N">
+                            <color key="tintColor" systemColor="systemIndigoColor"/>
+                            <connections>
+                                <segue destination="4F9-Wf-CTZ" kind="presentation" identifier="showVibePicker" id="TR2-mg-qMG"/>
+                            </connections>
+                        </barButtonItem>
                     </navigationItem>
                     <simulatedToolbarMetrics key="simulatedBottomBarMetrics"/>
                     <connections>
+                        <outlet property="activityIndicator" destination="TXY-mM-ztR" id="U9r-0U-Zqv"/>
+                        <outlet property="categorySegmentedControl" destination="igY-t2-m67" id="uOs-xx-bkA"/>
+                        <outlet property="errorMessageLabel" destination="ru4-ql-JIZ" id="D0U-vq-RTm"/>
+                        <outlet property="errorStackView" destination="7O2-BO-RrX" id="Qdx-kg-Sjs"/>
+                        <outlet property="loadingStackView" destination="IxG-WY-uu8" id="Va0-aC-w4D"/>
+                        <outlet property="tableView" destination="qzH-WH-ZuC" id="l5A-a4-9hy"/>
+                        <outlet property="vibeStatusLabel" destination="MK8-Mt-pmA" id="iB0-Nb-2FP"/>
                         <segue destination="UIZ-xV-0JF" kind="show" identifier="showDetail" id="T7N-E9-6h5"/>
                     </connections>
                 </viewController>
@@ -251,6 +273,9 @@
                                 <buttonConfiguration key="configuration" style="filled" title="Pick Another Random">
                                     <color key="baseBackgroundColor" systemColor="systemIndigoColor"/>
                                 </buttonConfiguration>
+                                <connections>
+                                    <action selector="pickRandomTapped:" destination="UIZ-xV-0JF" eventType="touchUpInside" id="S0d-ak-T9P"/>
+                                </connections>
                             </button>
                             <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" editable="NO" text="text" textAlignment="natural" translatesAutoresizingMaskIntoConstraints="NO" id="wtu-Bg-PqN">
                                 <rect key="frame" x="12" y="508" width="369" height="198"/>
@@ -285,6 +310,14 @@
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="Details" largeTitleDisplayMode="never" id="kcy-1a-Zvk"/>
+                    <connections>
+                        <outlet property="coverImageView" destination="PVd-d5-2Rg" id="pN7-ux-ssj"/>
+                        <outlet property="infoLabel" destination="EtW-P8-1Qt" id="37L-7k-qeU"/>
+                        <outlet property="matchLabel" destination="rk6-DI-l0a" id="eQM-18-oUy"/>
+                        <outlet property="scoreLabel" destination="fed-qA-nuC" id="yyw-zm-LVS"/>
+                        <outlet property="synopsisTextView" destination="wtu-Bg-PqN" id="IP9-wr-zGs"/>
+                        <outlet property="titleLabel" destination="6Mj-km-7fW" id="O2s-L3-3hx"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="fbR-LG-A2q" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
@@ -319,6 +352,9 @@
                                                 <color key="tintColor" systemColor="secondaryLabelColor"/>
                                                 <state key="normal" title="Button"/>
                                                 <buttonConfiguration key="configuration" style="plain" image="xmark.circle.fill" catalog="system"/>
+                                                <connections>
+                                                    <action selector="closeTapped:" destination="4F9-Wf-CTZ" eventType="touchUpInside" id="QCV-CT-gP1"/>
+                                                </connections>
                                             </button>
                                         </subviews>
                                     </stackView>
@@ -336,6 +372,9 @@
                                             <segment title="Deep"/>
                                             <segment title="Warm"/>
                                         </segments>
+                                        <connections>
+                                            <action selector="moodChanged:" destination="4F9-Wf-CTZ" eventType="valueChanged" id="EpZ-oM-MBe"/>
+                                        </connections>
                                     </segmentedControl>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Cozy, light titles to unwind after a long day." textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Emt-Zc-bKE">
                                         <rect key="frame" x="0.0" y="131.33333333333334" width="353" height="15.666666666666657"/>
@@ -380,6 +419,9 @@
                                         <buttonConfiguration key="configuration" style="filled" title="Apply Vibe">
                                             <color key="baseBackgroundColor" systemColor="systemIndigoColor"/>
                                         </buttonConfiguration>
+                                        <connections>
+                                            <action selector="applyTapped:" destination="4F9-Wf-CTZ" eventType="touchUpInside" id="nCn-Mf-Ige"/>
+                                        </connections>
                                     </button>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="l5v-mU-DZ8">
                                         <rect key="frame" x="0.0" y="369.33333333333331" width="353" height="36"/>
@@ -389,6 +431,9 @@
                                         <color key="tintColor" systemColor="systemIndigoColor"/>
                                         <state key="normal" title="Button"/>
                                         <buttonConfiguration key="configuration" style="plain" title="Reset"/>
+                                        <connections>
+                                            <action selector="resetTapped:" destination="4F9-Wf-CTZ" eventType="touchUpInside" id="s5D-3C-rFw"/>
+                                        </connections>
                                     </button>
                                 </subviews>
                             </stackView>
@@ -401,6 +446,12 @@
                             <constraint firstItem="D7y-FX-uxg" firstAttribute="top" secondItem="Lrw-Ly-sCx" secondAttribute="top" constant="24" id="pqe-sa-fc5"/>
                         </constraints>
                     </view>
+                    <connections>
+                        <outlet property="keywordTextField" destination="6KO-1b-UVq" id="igV-24-tBs"/>
+                        <outlet property="moodHintLabel" destination="Emt-Zc-bKE" id="2uO-8u-VKl"/>
+                        <outlet property="moodSegmentedControl" destination="Ih3-cT-YUr" id="G65-lE-h6q"/>
+                        <outlet property="topRatedSwitch" destination="46a-oT-qq3" id="wat-dS-5OA"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="yUn-vP-mtc" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
