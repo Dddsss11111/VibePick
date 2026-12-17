@@ -1,19 +1,19 @@
-//
-//  ViewController.swift
-//  VibePick
-//
-//  Created by Student on 17.12.2026.
-//
-
 import UIKit
 
 class ViewController: UIViewController {
 
+    private let networkService = NetworkService()
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
+
+        networkService.fetchItems(category: .series, profile: .defaultProfile) { result in
+            switch result {
+            case .success(let items):
+                print("Loaded \(items.count) items. First: \(items.first?.title ?? "none") — \(items.first?.matchBadgeText ?? "")")
+            case .failure(let error):
+                print("Error: \(error.userMessage)")
+            }
+        }
     }
-
-
-}
-
+}   
