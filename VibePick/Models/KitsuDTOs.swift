@@ -1,154 +1,104 @@
 import Foundation
 
-// MARK: - Mapping Protocol
+// MARK: - Kitsu Response
 
-protocol VibeConvertible {
-    func toVibeItem(category: VibeCategory) -> VibeItem
+struct KitsuResponseDTO: Decodable {
+    let data: [KitsuMediaDTO]
 }
 
-extension VibeConvertible {
-    func parseScore(from ratingString: String?) -> Double? {
-        guard let ratingString = ratingString,
-              let value = Double(ratingString) else {
-            return nil
-        }
-        return value / 10.0
+// MARK: - Kitsu Media
+
+struct KitsuMediaDTO: Decodable {
+    let id: String
+    let attributes: KitsuAttributesDTO
+}
+
+struct KitsuAttributesDTO: Decodable {
+    let canonicalTitle: String?
+    let titles: KitsuTitlesDTO?
+    let synopsis: String?
+    let averageRating: String?
+    let startDate: String?
+    let status: String?
+    let episodeCount: Int?
+    let chapterCount: Int?
+    let posterImage: KitsuPosterImageDTO?
+}
+
+struct KitsuTitlesDTO: Decodable {
+    let en: String?
+    let enJp: String?
+
+    enum CodingKeys: String, CodingKey {
+        case en
+        case enJp = "en_jp"
     }
-
-    func makeSubtitle(startDate: String?, lengthText: String, status: String?) -> String {
-        var parts: [String] = []
-        if let startDate = startDate, startDate.count >= 4 {
-            parts.append(String(startDate.prefix(4)))
-        }
-        parts.append(lengthText)
-        if let status = status, !status.isEmpty {
-            parts.append(status.capitalized)
-        }
-        return parts.joined(separator: " • ")
-    }
 }
 
-// MARK: - API Responses
-
-struct KitsuAnimeResponse: Codable {
-    let data: [KitsuAnimeDTO]
-}
-
-struct KitsuMangaResponse: Codable {
-    let data: [KitsuMangaDTO]
-}
-
-// MARK: - Shared Image DTO
-
-struct KitsuImage: Codable {
+struct KitsuPosterImageDTO: Decodable {
     let small: String?
     let medium: String?
-    let large: String?
     let original: String?
-
-    var bestURL: String? {
-        return large ?? medium ?? small ?? original
-    }
 }
 
-// MARK: - Anime DTO
+// MARK: - VibeConvertible
 
-struct KitsuAnimeDTO: Codable, VibeConvertible {
-    let id: String
-    let attributes: KitsuAnimeAttributes
+extension KitsuMediaDTO: VibeConvertible {
+    func toVibeItem(category: VibeCategory, profile: VibeProfile) -> VibeItem {
+        let resolvedTitle = attributes.titles?.en
+            ?? attributes.canonicalTitle
+            ?? attributes.titles?.enJp
+            ?? "Untitled"
 
-    func toVibeItem(category: VibeCategory) -> VibeItem {
+        let score10: Double? = attributes.averageRating
+            .flatMap { Double($0) }
+            .map { ($0 / 10.0 * 10).rounded() / 10 }
+
+        let year = attributes.startDate.map { String($0.prefix(4)) }
+
+        let typeBadge: String
         let lengthText: String
-        if let episodes = attributes.episodes {
-            lengthText = "\(episodes) eps"
-        } else {
-            lengthText = category.title
+        switch category {
+        case .series:
+            typeBadge = "Anime"
+            lengthText = attributes.episodeCount.map { "\($0) eps" } ?? "Series"
+        case .movies:
+            typeBadge = "Anime Movie"
+            lengthText = "Feature Film"
+        case .manga:
+            typeBadge = "Manga"
+            lengthText = attributes.chapterCount.map { "\($0) ch" } ?? "Manga"
         }
 
-        return VibeItem(
-            id: id,
-            title: attributes.title,
-            subtitle: makeSubtitle(
-                startDate: attributes.startDate,
-                lengthText: lengthText,
-                status: attributes.status
-            ),
-            imageURLString: attributes.poster?.bestURL,
-            score: parseScore(from: attributes.ratingString),
-            synopsis: attributes.synopsis ?? "No synopsis available for this title.",
-            category: category,
-            lengthInfo: lengthText
-        )
-    }
-}
-
-struct KitsuAnimeAttributes: Codable {
-    let title: String
-    let synopsis: String?
-    let ratingString: String?
-    let startDate: String?
-    let status: String?
-    let episodes: Int?
-    let poster: KitsuImage?
-
-    enum CodingKeys: String, CodingKey {
-        case title = "canonicalTitle"
-        case synopsis
-        case ratingString = "averageRating"
-        case startDate
-        case status
-        case episodes = "episodeCount"
-        case poster = "posterImage"
-    }
-}
-
-// MARK: - Manga DTO
-
-struct KitsuMangaDTO: Codable, VibeConvertible {
-    let id: String
-    let attributes: KitsuMangaAttributes
-
-    func toVibeItem(category: VibeCategory) -> VibeItem {
-        let lengthText: String
-        if let chapters = attributes.chapters {
-            lengthText = "\(chapters) ch"
-        } else {
-            lengthText = "Manga"
+        var subtitleParts = [typeBadge]
+        if let year = year, !year.isEmpty {
+            subtitleParts.append(year)
         }
+        subtitleParts.append(lengthText)
+
+        let cleanSynopsis = (attributes.synopsis ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalSynopsis = cleanSynopsis.isEmpty ? "No synopsis available." : cleanSynopsis
+
+        let match = VibeMatcher.calculateScore(
+            title: resolvedTitle,
+            synopsis: finalSynopsis,
+            genres: [profile.mood.kitsuCategory, typeBadge],
+            rating: score10,
+            profile: profile
+        )
 
         return VibeItem(
-            id: id,
-            title: attributes.title,
-            subtitle: makeSubtitle(
-                startDate: attributes.startDate,
-                lengthText: lengthText,
-                status: attributes.status
-            ),
-            imageURLString: attributes.poster?.bestURL,
-            score: parseScore(from: attributes.ratingString),
-            synopsis: attributes.synopsis ?? "No synopsis available for this title.",
+            id: "kitsu-\(id)",
+            title: resolvedTitle,
+            subtitle: subtitleParts.joined(separator: " • "),
+            synopsis: finalSynopsis,
+            imageURLString: attributes.posterImage?.medium ?? attributes.posterImage?.small ?? attributes.posterImage?.original,
+            score: score10,
+            matchScore: match,
             category: category,
+            source: .kitsu,
             lengthInfo: lengthText
         )
-    }
-}
-
-struct KitsuMangaAttributes: Codable {
-    let title: String
-    let synopsis: String?
-    let ratingString: String?
-    let startDate: String?
-    let status: String?
-    let chapters: Int?
-    let poster: KitsuImage?
-
-    enum CodingKeys: String, CodingKey {
-        case title = "canonicalTitle"
-        case synopsis
-        case ratingString = "averageRating"
-        case startDate
-        case status
-        case chapters = "chapterCount"
-        case poster = "posterImage"
     }
 }
